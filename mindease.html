@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MindEase Chat</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #1f2937;
+    color: white;
+    height: 100vh;
+    padding: 15px;
+}
+
+.new-chat {
+    background: #10b981;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background: linear-gradient(to right, #00c9a7, #00a8cc);
+    color: white;
+    padding: 15px;
+}
+
+/* CHAT */
+.chat-container {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #e6f4f1;
+}
+
+.message {
+    max-width: 60%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 15px;
+}
+
+.bot {
+    background: white;
+}
+
+.user {
+    background: #00c9a7;
+    color: white;
+    margin-left: auto;
+}
+
+/* INPUT */
+.input-area {
+    display: flex;
+    padding: 10px;
+    background: white;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-left: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 50%;
+    background: #00c9a7;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>MindEase</h2>
+    <div class="new-chat" onclick="newChat()">+ New Chat</div>
+    <div id="history"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        💚 MindEase - Online
+    </div>
+
+    <div class="chat-container" id="chat">
+        <div class="message bot">
+            Hi, I'm MindEase 💚. You can type or speak 🎤
+        </div>
+    </div>
+
+    <div class="input-area">
+        <button onclick="startVoice()">🎤</button>
+        <input type="text" id="input" placeholder="Type or speak...">
+        <button onclick="send()">➤</button>
+    </div>
+
+</div>
+
+<script>
+let recognition;
+
+// Speech Recognition Setup
+if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = false;
+    recognition.lang = "en-US";
+
+    recognition.onresult = function(event) {
+        let transcript = event.results[0][0].transcript;
+        document.getElementById("input").value = transcript;
+    };
+} else {
+    alert("Speech recognition not supported in this browser");
+}
+
+function startVoice() {
+    if (recognition) {
+        recognition.start();
+    }
+}
+
+function send() {
+    let input = document.getElementById("input");
+    let text = input.value;
+
+    if (text.trim() === "") return;
+
+    addMessage(text, "user");
+    addHistory(text);
+
+    let reply = botReply(text);
+    setTimeout(() => addMessage(reply, "bot"), 500);
+
+    input.value = "";
+}
+
+function addMessage(text, type) {
+    let msg = document.createElement("div");
+    msg.className = "message " + type;
+    msg.innerText = text;
+
+    document.getElementById("chat").appendChild(msg);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function addHistory(text) {
+    let div = document.createElement("div");
+    div.innerText = text.substring(0, 20);
+    document.getElementById("history").appendChild(div);
+}
+
+function newChat() {
+    document.getElementById("chat").innerHTML =
+        '<div class="message bot">New chat started 💬</div>';
+}
+
+function botReply(text) {
+    text = text.toLowerCase();
+
+    if (text.includes("stress"))
+        return "Take a deep breath 🌿";
+
+    if (text.includes("sad"))
+        return "I'm here for you ❤️";
+
+    return "Tell me more...";
+}
+</script>
+
+</body>
+</html>
